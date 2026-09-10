@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "gym-tracker",
-    "slug": "gym-tracker",
+    "name": "Zakify",
+    "slug": "zakify",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
