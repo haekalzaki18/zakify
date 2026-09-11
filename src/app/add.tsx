@@ -11,23 +11,44 @@ import {
   View,
 } from "react-native";
 import Card from "../components/Card";
+import ExercisePicker from "../components/ExercisePicker";
 import { useWorkouts } from "../context/WorkoutContext";
 import { Exercise } from "../data/workouts";
 import { colors, radius, spacing, typography } from "../theme/theme";
+
+type FormExercise = Exercise & { libraryId?: string };
 
 export default function AddWorkoutScreen() {
   const { addWorkout } = useWorkouts();
 
   const [title, setTitle] = useState("");
-  const [exercises, setExercises] = useState<Exercise[]>([
+  const [exercises, setExercises] = useState<FormExercise[]>([
     { name: "", sets: 0, reps: 0, weight: 0 },
   ]);
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   function updateExercise(index: number, field: keyof Exercise, value: string) {
     setExercises((prev) =>
       prev.map((ex, i) =>
         i === index
           ? { ...ex, [field]: field === "name" ? value : Number(value) || 0 }
+          : ex,
+      ),
+    );
+  }
+
+  function openPickerFor(index: number) {
+    setActiveIndex(index);
+    setPickerVisible(true);
+  }
+
+  function handleExerciseSelected(exercise: { id: string; name: string }) {
+    if (activeIndex === null) return;
+    setExercises((prev) =>
+      prev.map((ex, i) =>
+        i === activeIndex
+          ? { ...ex, name: exercise.name, libraryId: exercise.id }
           : ex,
       ),
     );
@@ -59,7 +80,12 @@ export default function AddWorkoutScreen() {
       id: Date.now().toString(),
       title: title.trim(),
       date: new Date().toISOString().split("T")[0],
-      exercises: validExercises,
+      exercises: validExercises.map(({ name, sets, reps, weight }) => ({
+        name,
+        sets,
+        reps,
+        weight,
+      })),
     });
 
     setTitle("");
@@ -96,13 +122,20 @@ export default function AddWorkoutScreen() {
             )}
           </View>
 
-          <TextInput
-            style={styles.input}
-            placeholder="Nama latihan (misal: Bench Press)"
-            placeholderTextColor={colors.textMuted}
-            value={ex.name}
-            onChangeText={(v) => updateExercise(index, "name", v)}
-          />
+          <Pressable
+            style={styles.exercisePickerButton}
+            onPress={() => openPickerFor(index)}
+          >
+            <Text
+              style={
+                ex.name
+                  ? styles.exercisePickerTextFilled
+                  : styles.exercisePickerTextEmpty
+              }
+            >
+              {ex.name || "Pilih nama latihan..."}
+            </Text>
+          </Pressable>
 
           <View style={styles.row}>
             <TextInput
@@ -140,23 +173,20 @@ export default function AddWorkoutScreen() {
       <Pressable style={styles.submitButton} onPress={handleSubmit}>
         <Text style={styles.submitButtonText}>Simpan Sesi</Text>
       </Pressable>
+
+      <ExercisePicker
+        visible={pickerVisible}
+        onClose={() => setPickerVisible(false)}
+        onSelect={handleExerciseSelected}
+      />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
-  title: {
-    ...typography.h1,
-    color: colors.textPrimary,
-  },
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  title: { ...typography.h1, color: colors.textPrimary },
   subtitle: {
     ...typography.body,
     color: colors.textSecondary,
@@ -184,38 +214,30 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  row: {
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  inputSmall: {
-    flex: 1,
-  },
-  exerciseCard: {
-    marginBottom: spacing.sm,
-  },
+  row: { flexDirection: "row", gap: spacing.sm },
+  inputSmall: { flex: 1 },
+  exerciseCard: { marginBottom: spacing.sm },
   exerciseHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: spacing.sm,
   },
-  exerciseIndex: {
-    ...typography.bodyBold,
-    color: colors.textSecondary,
-  },
-  removeText: {
-    ...typography.caption,
-    color: colors.danger,
-  },
-  addButton: {
+  exerciseIndex: { ...typography.bodyBold, color: colors.textSecondary },
+  removeText: { ...typography.caption, color: colors.danger },
+  exercisePickerButton: {
+    backgroundColor: colors.surfaceFlat,
+    borderRadius: radius.sm,
     paddingVertical: spacing.sm,
-    alignItems: "center",
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  addButtonText: {
-    ...typography.bodyBold,
-    color: colors.primaryLight,
-  },
+  exercisePickerTextFilled: { ...typography.body, color: colors.textPrimary },
+  exercisePickerTextEmpty: { ...typography.body, color: colors.textMuted },
+  addButton: { paddingVertical: spacing.sm, alignItems: "center" },
+  addButtonText: { ...typography.bodyBold, color: colors.primaryLight },
   submitButton: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
@@ -223,8 +245,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: spacing.lg,
   },
-  submitButtonText: {
-    ...typography.bodyBold,
-    color: colors.textPrimary,
-  },
+  submitButtonText: { ...typography.bodyBold, color: colors.textPrimary },
 });

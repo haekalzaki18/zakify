@@ -4,6 +4,7 @@ import { useColorScheme } from "react-native";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import AppTabs from "@/components/app-tabs";
+import { ExerciseLibraryProvider } from "@/context/ExerciseLibraryContext";
 import { WorkoutProvider } from "@/context/WorkoutContext";
 
 SplashScreen.preventAutoHideAsync();
@@ -12,10 +13,12 @@ export default function TabLayout() {
   const colorScheme = useColorScheme();
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <WorkoutProvider>
-        <AnimatedSplashOverlay />
-        <AppTabs />
-      </WorkoutProvider>
+      <ExerciseLibraryProvider>
+        <WorkoutProvider>
+          <AnimatedSplashOverlay />
+          <AppTabs />
+        </WorkoutProvider>
+      </ExerciseLibraryProvider>
     </ThemeProvider>
   );
 }
