@@ -33,6 +33,9 @@ export default function AppTabs() {
           <TabTrigger name="add" href="/add" asChild>
             <TabButton>Tambah</TabButton>
           </TabTrigger>
+          <TabTrigger name="stats" href="/stats" asChild>
+            <TabButton>Statistik</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>
