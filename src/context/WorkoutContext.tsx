@@ -8,6 +8,9 @@ import {
 type WorkoutContextType = {
   workouts: WorkoutSession[];
   addWorkout: (session: WorkoutSession) => void;
+  updateWorkout: (id: string, updated: Omit<WorkoutSession, "id">) => void;
+  deleteWorkout: (id: string) => void;
+  getWorkoutById: (id: string) => WorkoutSession | undefined;
 };
 
 const WorkoutContext = createContext<WorkoutContextType | undefined>(undefined);
@@ -19,8 +22,30 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     setWorkouts((prev) => [session, ...prev]);
   }
 
+  function updateWorkout(id: string, updated: Omit<WorkoutSession, "id">) {
+    setWorkouts((prev) =>
+      prev.map((w) => (w.id === id ? { ...updated, id } : w)),
+    );
+  }
+
+  function deleteWorkout(id: string) {
+    setWorkouts((prev) => prev.filter((w) => w.id !== id));
+  }
+
+  function getWorkoutById(id: string) {
+    return workouts.find((w) => w.id === id);
+  }
+
   return (
-    <WorkoutContext.Provider value={{ workouts, addWorkout }}>
+    <WorkoutContext.Provider
+      value={{
+        workouts,
+        addWorkout,
+        updateWorkout,
+        deleteWorkout,
+        getWorkoutById,
+      }}
+    >
       {children}
     </WorkoutContext.Provider>
   );

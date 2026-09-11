@@ -1,10 +1,10 @@
-// src/app/index.tsx
+// src/app/(tabs)/index.tsx
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import Card from "../components/Card";
-import ProgressBar from "../components/ProgressBar";
-import { useWorkouts } from "../context/WorkoutContext";
-import { colors, spacing, typography } from "../theme/theme";
-import { calculateSessionVolume } from "../utils/stats";
+import Card from "../../components/Card";
+import ProgressBar from "../../components/ProgressBar";
+import { useWorkouts } from "../../context/WorkoutContext";
+import { colors, spacing, typography } from "../../theme/theme";
+import { calculateSessionVolume } from "../../utils/stats";
 
 export default function HomeScreen() {
   const { workouts } = useWorkouts();
@@ -15,7 +15,6 @@ export default function HomeScreen() {
     0,
   );
 
-  // Target mingguan sederhana: hitung sesi 7 hari terakhir
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const sessionsThisWeek = workouts.filter(

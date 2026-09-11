@@ -1,10 +1,10 @@
-// src/app/stats.tsx
+// src/app/(tabs)/stats.tsx
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import Card from "../components/Card";
-import LineChart from "../components/LineChart";
-import { useWorkouts } from "../context/WorkoutContext";
-import { colors, spacing, typography } from "../theme/theme";
-import { calculateSessionVolume, getWeeklyVolumes } from "../utils/stats";
+import Card from "../../components/Card";
+import LineChart from "../../components/LineChart";
+import { useWorkouts } from "../../context/WorkoutContext";
+import { colors, spacing, typography } from "../../theme/theme";
+import { calculateSessionVolume, getWeeklyVolumes } from "../../utils/stats";
 
 export default function StatsScreen() {
   const { workouts } = useWorkouts();

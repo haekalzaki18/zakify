@@ -1,6 +1,6 @@
-// src/app/add.tsx
-import { router } from "expo-router";
-import { useState } from "react";
+// src/app/edit/[id].tsx
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -10,23 +10,35 @@ import {
   TextInput,
   View,
 } from "react-native";
-import Card from "../components/Card";
-import ExercisePicker from "../components/ExercisePicker";
-import { useWorkouts } from "../context/WorkoutContext";
-import { Exercise } from "../data/workouts";
-import { colors, radius, spacing, typography } from "../theme/theme";
+import Card from "../../components/Card";
+import ExercisePicker from "../../components/ExercisePicker";
+import { useWorkouts } from "../../context/WorkoutContext";
+import { Exercise } from "../../data/workouts";
+import { colors, radius, spacing, typography } from "../../theme/theme";
+import { showConfirm } from "../../utils/confirm";
 
-type FormExercise = Exercise & { libraryId?: string };
+export default function EditWorkoutScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { getWorkoutById, updateWorkout, deleteWorkout } = useWorkouts();
 
-export default function AddWorkoutScreen() {
-  const { addWorkout } = useWorkouts();
+  const existing = getWorkoutById(id);
 
-  const [title, setTitle] = useState("");
-  const [exercises, setExercises] = useState<FormExercise[]>([
-    { name: "", sets: 0, reps: 0, weight: 0 },
-  ]);
+  const [title, setTitle] = useState(existing?.title || "");
+  const [exercises, setExercises] = useState<Exercise[]>(
+    existing?.exercises && existing.exercises.length > 0
+      ? existing.exercises
+      : [{ name: "", sets: 0, reps: 0, weight: 0 }],
+  );
   const [pickerVisible, setPickerVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!existing) {
+      Alert.alert("Sesi tidak ditemukan", "Data mungkin sudah dihapus.", [
+        { text: "OK", onPress: () => router.replace("/history") },
+      ]);
+    }
+  }, [existing]);
 
   function updateExercise(index: number, field: keyof Exercise, value: string) {
     setExercises((prev) =>
@@ -47,9 +59,7 @@ export default function AddWorkoutScreen() {
     if (activeIndex === null) return;
     setExercises((prev) =>
       prev.map((ex, i) =>
-        i === activeIndex
-          ? { ...ex, name: exercise.name, libraryId: exercise.id }
-          : ex,
+        i === activeIndex ? { ...ex, name: exercise.name } : ex,
       ),
     );
   }
@@ -76,27 +86,34 @@ export default function AddWorkoutScreen() {
       return;
     }
 
-    addWorkout({
-      id: Date.now().toString(),
+    updateWorkout(id, {
       title: title.trim(),
-      date: new Date().toISOString().split("T")[0],
-      exercises: validExercises.map(({ name, sets, reps, weight }) => ({
-        name,
-        sets,
-        reps,
-        weight,
-      })),
+      date: existing?.date || new Date().toISOString().split("T")[0],
+      exercises: validExercises,
     });
 
-    setTitle("");
-    setExercises([{ name: "", sets: 0, reps: 0, weight: 0 }]);
     router.push("/history");
   }
 
+  function handleDelete() {
+    showConfirm(
+      {
+        title: "Hapus Sesi",
+        message: "Yakin ingin menghapus sesi ini?",
+      },
+      () => {
+        deleteWorkout(id);
+        router.push("/history");
+      },
+    );
+  }
+
+  if (!existing) return null;
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Tambah Latihan</Text>
-      <Text style={styles.subtitle}>Catat sesi latihan hari ini</Text>
+      <Text style={styles.title}>Edit Latihan</Text>
+      <Text style={styles.subtitle}>Ubah detail sesi ini</Text>
 
       <Card style={{ marginTop: spacing.lg }}>
         <Text style={styles.label}>Nama Sesi</Text>
@@ -171,7 +188,11 @@ export default function AddWorkoutScreen() {
       </Pressable>
 
       <Pressable style={styles.submitButton} onPress={handleSubmit}>
-        <Text style={styles.submitButtonText}>Simpan Sesi</Text>
+        <Text style={styles.submitButtonText}>Simpan Perubahan</Text>
+      </Pressable>
+
+      <Pressable style={styles.deleteButton} onPress={handleDelete}>
+        <Text style={styles.deleteButtonText}>Hapus Sesi Ini</Text>
       </Pressable>
 
       <ExercisePicker
@@ -246,4 +267,13 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
   },
   submitButtonText: { ...typography.bodyBold, color: colors.textPrimary },
+  deleteButton: {
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    alignItems: "center",
+    marginTop: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.danger,
+  },
+  deleteButtonText: { ...typography.bodyBold, color: colors.danger },
 });
